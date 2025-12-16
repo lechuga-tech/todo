@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Citas en Vivo</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>🤖 BotsCitas</h2>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active" data-section="dashboard">
+            <span class="icon">📊</span> Dashboard
+          </a>
+          <a href="/" class="nav-item"> <span class="icon">🏠</span> Inicio </a>
+          <a href="/admin" class="nav-item">
+            <span class="icon">📊</span> Analytics
+          </a>
+          <a href="#" class="nav-item" onclick="logout()">
+            <span class="icon">🚪</span> Salir
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+          <h1>Dashboard en Vivo</h1>
+          <div class="header-right">
+            <span class="user-name">Usuario</span>
+            <button class="btn-logout">Salir</button>
+          </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <section class="stats-section">
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+              <h3>Citas Hoy</h3>
+              <p class="stat-number" id="citas-hoy">-</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+              <h3>Ingresos Hoy</h3>
+              <p class="stat-number" id="ingresos-hoy">€0</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+              <h3>Total Citas</h3>
+              <p class="stat-number" id="total-citas">0</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon">☎️</div>
+            <div class="stat-content">
+              <h3>Llamadas</h3>
+              <p class="stat-number" id="total-llamadas">0</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Citas Table -->
+        <section class="citas-table-section">
+          <h2>Próximas Citas</h2>
+          <div class="table-wrapper">
+            <table class="citas-table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Cliente</th>
+                  <th>Teléfono</th>
+                  <th>Servicio</th>
+                  <th>Canal</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody class="citas-tbody">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: #999">
+                    Cargando citas...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Refresh Info -->
+        <div class="refresh-info">
+          <p>Se actualiza automáticamente cada 15 segundos</p>
+          <small id="last-update">Última actualización: --:--</small>
+        </div>
+      </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatBot IA - BotsCitas</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .chat-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 600px;
+        height: 80vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chat-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 15px 15px 0 0;
+        text-align: center;
+      }
+
+      .chat-header h1 {
+        font-size: 22px;
+        margin-bottom: 5px;
+      }
+
+      .chat-header p {
+        font-size: 13px;
+        opacity: 0.9;
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #fafafa;
+      }
+
+      .mensaje {
+        margin-bottom: 15px;
+        display: flex;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .mensaje.usuario {
+        justify-content: flex-end;
+      }
+
+      .mensaje.bot {
+        justify-content: flex-start;
+      }
+
+      .mensaje-contenido {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        word-wrap: break-word;
+      }
+
+      .usuario .mensaje-contenido {
+        background: #667eea;
+        color: white;
+        border-radius: 18px 18px 0 18px;
+      }
+
+      .bot .mensaje-contenido {
+        background: #e0e0e0;
+        color: #333;
+        border-radius: 18px 18px 18px 0;
+      }
+
+      .chat-input-area {
+        padding: 15px;
+        border-top: 1px solid #e0e0e0;
+        background: white;
+        border-radius: 0 0 15px 15px;
+        display: flex;
+        gap: 10px;
+      }
+
+      input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 25px;
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        border-color: #667eea;
+      }
+
+      button {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s;
+      }
+
+      button:hover {
+        transform: scale(1.05);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .typing {
+        display: flex;
+        gap: 5px;
+        padding: 12px 16px;
+        background: #e0e0e0;
+        border-radius: 18px;
+        width: fit-content;
+      }
+
+      .typing span {
+        width: 8px;
+        height: 8px;
+        background: #999;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">
+        <h1>🤖 ChatBot IA</h1>
+        <p>Asistente de soporte 24/7</p>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="mensaje bot">
+          <div class="mensaje-contenido">
+            ¡Hola! 👋 Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <input
+          type="text"
+          id="inputMensaje"
+          placeholder="Escribe tu pregunta..."
+          autocomplete="off"
+        />
+        <button id="btnEnviar">Enviar</button>
+      </div>
+    </div>
+
+    <script>
+      const chatMessages = document.getElementById("chatMessages");
+      const inputMensaje = document.getElementById("inputMensaje");
+      const btnEnviar = document.getElementById("btnEnviar");
+
+      function agregarMensaje(texto, tipo) {
+        const div = document.createElement("div");
+        div.className = `mensaje ${tipo}`;
+
+        const contenido = document.createElement("div");
+        contenido.className = "mensaje-contenido";
+        contenido.textContent = texto;
+
+        div.appendChild(contenido);
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function mostrarTyping() {
+        const div = document.createElement("div");
+        div.className = "mensaje bot";
+        div.id = "typing-indicator";
+
+        const contenido = document.createElement("div");
+        contenido.className = "typing";
+        contenido.innerHTML = "<span></span><span></span><span></span>";
+
+        div.appendChild(contenido);
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function removerTyping() {
+        const typing = document.getElementById("typing-indicator");
+        if (typing) typing.remove();
+      }
+
+      async function enviarMensaje() {
+        const texto = inputMensaje.value.trim();
+
+        if (!texto) return;
+
+        // Agregar mensaje del usuario
+        agregarMensaje(texto, "usuario");
+        inputMensaje.value = "";
+
+        // Mostrar que está escribiendo
+        mostrarTyping();
+
+        try {
+          const baseURL = window.location.origin;
+          const response = await fetch(`${baseURL}/api/chatbot/mensaje`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ mensaje: texto }),
+          });
+
+          const datos = await response.json();
+          removerTyping();
+
+          if (datos.exito) {
+            agregarMensaje(datos.respuesta, "bot");
+          } else {
+            agregarMensaje(
+              "❌ Error: " + (datos.error || "No se pudo procesar"),
+              "bot",
+            );
+          }
+        } catch (error) {
+          removerTyping();
+          agregarMensaje("❌ Error de conexión: " + error.message, "bot");
+        }
+      }
+
+      btnEnviar.addEventListener("click", enviarMensaje);
+      inputMensaje.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") enviarMensaje();
+      });
+    </script>
+  </body>
+</html>
